@@ -100,7 +100,7 @@ claude plugin validate . --strict
 claude --plugin-dir ./plugin
 ```
 
-check the manifests, then start a session with the plugin loaded from the folder, without installing it. A user gets a change of the plugin or of the skill when the version changes: it ships with a release.
+check the manifests, then start a session with the plugin loaded from the folder, without installing it. `plugin/.claude-plugin/icon.png` is the icon of the listing in the Claude directory: the directory takes it the first time the plugin is submitted, and a later change does not reach the listing. A user gets a change of the plugin or of the skill when the version changes: it ships with a release.
 
 ### Releasing
 
@@ -115,6 +115,8 @@ check the manifests, then start a session with the plugin loaded from the folder
 - [Conv2pdf API documentation](https://conv2pdf.com/en/api/docs/)
 - [Conv2pdf skill on Agensi](https://www.agensi.io/skills/conv2pdf-convert-and-edit-pdfs-from-your-agent)
 - [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2026-07-28)
+- [Conv2pdf privacy policy](https://conv2pdf.com/en/legal/privacy/)
+- [Conv2pdf terms of service](https://conv2pdf.com/en/legal/terms/)
 
 ## Support
 
