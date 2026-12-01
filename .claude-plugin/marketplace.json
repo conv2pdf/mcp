@@ -10,7 +10,7 @@
     {
       "name": "conv2pdf",
       "source": "./plugin",
-      "description": "Convert Office documents, images, e-books and web pages to PDF, convert PDFs to Word or to images, and merge, split, compress, protect or number the PDFs of your computer. Hosted in the EU (France).",
+      "description": "Convert Office documents, images, e-books and web pages to PDF, convert PDFs to Word or to images, and merge, split, compress, protect or number the PDFs of your computer. Hosted in the EU.",
       "category": "productivity"
     }
   ]

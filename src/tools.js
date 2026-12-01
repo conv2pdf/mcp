@@ -13,7 +13,7 @@ export const INSTRUCTIONS =
   'Markdown and HTML files to PDF, PDF to Word or to images, and merging, splitting, extracting pages, rotating, numbering, ' +
   'watermarking, compressing, protecting or unlocking PDFs. It also converts a public web page to PDF from its ' +
   'address. Give a tool the path of the file: the result is written next to it, or at output_path, and its path is ' +
-  'returned. The files are uploaded to Conv2pdf, hosted in the EU (France), which deletes them once the result is ' +
+  'returned. The files are uploaded to Conv2pdf, hosted in the EU, which deletes them once the result is ' +
   'downloaded. Each conversion uses one unit of the quota of the API key, including one ' +
   'that Conv2pdf refuses after reading the file (an unreadable or scanned PDF, too many pages); a refused setting, ' +
   'such as a page range that does not exist, and a failure on the side of Conv2pdf are not counted. get_quota ' +
