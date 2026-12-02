@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export const BIN = fileURLToPath(new URL('../bin/conv2pdf-mcp.js', import.meta.url));
 
-export const QUOTA = { plan: 'dev', quota: 300, used: 12, soft_cap_limit: 330, status: 'ok' };
+export const QUOTA = { plan: 'dev', quota: 100, used: 12, soft_cap_limit: 110, status: 'ok' };
 export const RESULT = Buffer.from('%PDF-1.7 fake result\n');
 
 /** A temporary folder with the given files, removed by `cleanup()`. */

@@ -81,15 +81,15 @@ const CONTENT_HINTS = {
 // One entry per code of the `error` field, as text or built from the response body.
 const MESSAGES = {
   invalid_api_key: `Conv2pdf did not accept the API key. Check CONV2PDF_API_KEY in the configuration of this MCP server. Keys are created in the Developer tab of the Conv2pdf dashboard: ${KEYS_URL}`,
-  account_not_provisioned: `This API key has no Conv2pdf API plan. Plans: ${PRICING_URL}`,
-  quota_exceeded: `The Conv2pdf quota of this API key is used up. Paid plans renew it every month, the Dev trial does not. Plans: ${PRICING_URL}`,
-  credits_expired: `The Conv2pdf trial credits have expired. Plans: ${PRICING_URL}`,
+  account_not_provisioned: `This API key has no Conv2pdf API account. Open the Developer tab of the Conv2pdf dashboard: ${KEYS_URL}`,
+  quota_exceeded: `The Conv2pdf balance of this API key is used up. Buy a pack to keep converting: ${PRICING_URL}`,
+  credits_expired: `The Conv2pdf balance of this API key has expired. Buy a pack to keep converting: ${PRICING_URL}`,
   rate_limited: (body, retryAfter) => `The Conv2pdf rate limit is reached. Try again in ${retryAfter} seconds.`,
   server_busy: (body, retryAfter) => `The Conv2pdf conversion queue is full. Try again in ${retryAfter} seconds.`,
   file_too_large: (body) =>
-    `The file is larger than ${Number.isInteger(body.max_bytes) ? `the ${megabytes(body.max_bytes)} per file` : 'what'} this Conv2pdf plan allows. Plans: ${PRICING_URL}`,
+    `The file is larger than ${Number.isInteger(body.max_bytes) ? `the ${megabytes(body.max_bytes)} per file` : 'what'} this Conv2pdf account allows: 10 MB during the free trial, 200 MB from the first pack. Pricing: ${PRICING_URL}`,
   payload_too_large: 'The request is larger than Conv2pdf accepts.',
-  plan_limit_files: `This Conv2pdf plan does not merge that many files at once: 2 on the Dev plan, up to 20 on paid plans. Plans: ${PRICING_URL}`,
+  plan_limit_files: `This Conv2pdf account does not merge that many files at once: 2 during the free trial, up to 20 from the first pack. Pricing: ${PRICING_URL}`,
   not_enough_files: 'Merging needs at least 2 PDFs.',
   too_many_files: 'Conv2pdf merges up to 20 PDFs at a time.',
   unsupported_content: (body) =>

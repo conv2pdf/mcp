@@ -6,7 +6,7 @@ Official [Model Context Protocol](https://modelcontextprotocol.io) server of the
 
 ## Installation
 
-1. Create an account on [conv2pdf.com](https://conv2pdf.com/en/api/). The Dev plan includes 300 free conversions, valid for 12 months; see [pricing](https://conv2pdf.com/en/api/pricing/) for the paid plans.
+1. Create an account on [conv2pdf.com](https://conv2pdf.com/en/api/). The free trial includes 100 conversions, valid for 12 months; after that, you buy [packs](https://conv2pdf.com/en/api/pricing/) when you need them, with no subscription.
 2. Create an API key, which starts with `cpdf_live_`, in the **Developer** tab of your dashboard. Conv2pdf shows it only once, at creation.
 3. Add the server to your MCP client, with the key in the `CONV2PDF_API_KEY` environment variable. It needs [Node.js](https://nodejs.org) 22 or later.
 
@@ -63,18 +63,18 @@ Then ask for what you need: "convert report.docx to PDF", "merge these three PDF
 | `compress_pdf` | Reduce the size, keeping images at 72, 150 or 300 DPI |
 | `protect_pdf` | Set a password, and optionally forbid printing or copying |
 | `unlock_pdf` | Remove a password you know, or the printing and copying restrictions |
-| `get_quota` | Plan, usage and limits of the API key |
+| `get_quota` | Balance, usage and expiry date of the API key |
 
 ## How it behaves
 
 - **Files stay on your computer, except for the conversion.** A tool takes the path of a file, sends the file to Conv2pdf and writes the result on your disk. Conv2pdf checks the content of the file, not only its name.
 - **Nothing is overwritten.** The result goes next to the input file: `report.docx` gives `report.pdf`, and a PDF tool adds a suffix, such as `report-compressed.pdf`. When that name is taken, the server writes `report (2).pdf`. The assistant can choose the place with `output_path`; if a file is already there, the tool refuses before converting anything. A web page has no input file to write next to, so `convert_url_to_pdf` always takes an `output_path`.
 - **Deleted from the server.** Once the result is on your disk, the server deletes the job from Conv2pdf. Should that fail, Conv2pdf deletes the files after one hour.
-- **Quota.** Each conversion counts as one in the quota of your plan, including one that Conv2pdf refuses after reading the file, such as an unreadable or scanned PDF, or one with too many pages. A file refused on arrival (wrong type, too large, password missing), a refused setting (a page range that does not exist, a password that is too short) and a failure on the side of Conv2pdf count for nothing, and `get_quota` is free. Files can weigh up to 10 MB on the Dev plan and 200 MB on paid plans.
+- **Quota.** Each conversion counts as one against the balance of your API key, including one that Conv2pdf refuses after reading the file, such as an unreadable or scanned PDF, or one with too many pages. A file refused on arrival (wrong type, too large, password missing), a refused setting (a page range that does not exist, a password that is too short) and a failure on the side of Conv2pdf count for nothing, and `get_quota` is free. Files can weigh up to 10 MB during the free trial and 200 MB from the first pack.
 - **Rate limit.** The API accepts 20 conversions per minute per API key. When it asks to slow down, or when its queue is full, the server waits for the delay the API gives and tries again, twice at most and only for delays of 30 seconds or less; otherwise the assistant gets the delay to wait.
 - **Protected PDFs.** The tools that read a PDF, except `merge_pdfs`, open one that asks for a password when the assistant passes it as `password`. The result has no password. For a merge, unlock the protected PDFs first.
 - **Pages and Numbers.** A Pages document keeps its `.pages` extension: only the name tells it from a Numbers spreadsheet, which Conv2pdf does not convert, like Keynote presentations.
-- **Errors.** A refusal comes back to the assistant as a sentence it can act on: the wrong password, the page range that does not exist, the plan limit, the key to set. A cancelled call stops the transfer and leaves no file behind.
+- **Errors.** A refusal comes back to the assistant as a sentence it can act on: the wrong password, the page range that does not exist, the limit of the free trial, the key to set. A cancelled call stops the transfer and leaves no file behind.
 - **Without a key.** The server starts and lists its tools; a call explains how to set `CONV2PDF_API_KEY`.
 
 Every request carries `User-Agent: conv2pdf-mcp/<version>`. Mention it when you contact support: it tells your calls apart in the API's logs.

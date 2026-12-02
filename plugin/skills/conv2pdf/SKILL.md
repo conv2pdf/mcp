@@ -12,7 +12,7 @@ The Conv2pdf tools convert and edit files that are on the user's computer. A too
 ## Before the first call
 
 - **The files leave the computer.** A file given to a tool is uploaded to Conv2pdf, on OVHcloud servers in France, and deleted there once the result is on disk. Say so once, before the first file, when the user said the document is confidential or when it is of a kind that usually is: a contract, a payslip, a medical or an identity document. Otherwise do not ask for each file.
-- **Each call counts.** A conversion uses one unit of the quota of the API key. The Dev plan has 300 units in all, valid for 12 months and not renewed. `get_quota` is free, and every result carries the quota as it stands after the call.
+- **Each call counts.** A conversion uses one unit of the balance of the API key. The free trial gives 100 units, valid for 12 months; packs bought by the user add more, valid 12 months from the latest pack. `get_quota` is free, and every result carries the quota as it stands after the call.
 - **Give absolute paths.** A relative path is read from the working directory of the server, which may not be the folder the user is in. `~` is the home folder.
 - **No Conv2pdf tool in the list** means the MCP server is not installed: point the user to https://github.com/conv2pdf/mcp#installation.
 
@@ -25,7 +25,7 @@ The Conv2pdf tools convert and edit files that are on the user's computer. A too
 | A JPG from an iPhone HEIC photo | `convert_heic_to_jpg` | |
 | An editable Word document from a PDF | `convert_pdf_to_word` | Only a PDF with real text. A scan is refused, and counted |
 | The pages of a PDF as images | `convert_pdf_to_images` | One ZIP of PNG or JPG files at 150 DPI, 100 pages at most |
-| One PDF out of several | `merge_pdfs` | In the order of the list. 2 files per call on the Dev plan, up to 20 on paid plans |
+| One PDF out of several | `merge_pdfs` | In the order of the list. 2 files per call during the free trial, up to 20 from the first pack |
 | Some pages of a PDF, in a new PDF | `extract_pdf_pages` | Pages as `1-5,7,10-12`, in the order written. One call per file to produce |
 | Every page of a PDF in its own file | `split_pdf` | One ZIP of single-page PDFs, 200 pages at most. A one-page PDF is refused, and counted |
 | Pages turned the right way | `rotate_pdf` | Every page, by 90, 180 or 270 degrees clockwise |
@@ -44,7 +44,7 @@ When a request takes several tools, keep this order: merge, then extract or rota
 - **Protect last.** A tool that opens a protected PDF with `password` writes a result that has no password. To edit a protected PDF and keep it protected, do the edit with `password`, then call `protect_pdf` on the result: two units.
 - **Unlock before merging.** `merge_pdfs` takes no password: a protected PDF goes through `unlock_pdf` first.
 - **Several images in one PDF.** Convert each image with `convert_to_pdf`, then merge the PDFs.
-- **Merging on the Dev plan.** With 2 files per call, merging n PDFs takes n - 1 calls: merge the first two, then the result with the third, and so on.
+- **Merging during the free trial.** With 2 files per call, merging n PDFs takes n - 1 calls: merge the first two, then the result with the third, and so on.
 - **Count the calls first.** When a request takes more than a few calls, tell the user how many units it will use before starting.
 - **Intermediate files stay on disk.** Give the last step an `output_path` with the name the user expects, say which file is the final one, and offer to delete the intermediate files you created.
 
@@ -52,7 +52,7 @@ When a request takes several tools, keep this order: merge, then extract or rota
 
 - Call `get_quota` first and compare what is left with the number of calls. When it does not fit, say so before starting, not halfway.
 - Run the calls one after the other. The API accepts 20 conversions per minute for a key. The server waits by itself when the API asks to slow down; when a call comes back with a delay, wait that long and go on.
-- A file may weigh 10 MB on the Dev plan and 200 MB on paid plans. A file that is too large is refused on arrival, and not counted.
+- A file may weigh 10 MB during the free trial and 200 MB from the first pack. A file that is too large is refused on arrival, and not counted.
 
 ## Results
 

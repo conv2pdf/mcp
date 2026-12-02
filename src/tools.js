@@ -132,7 +132,7 @@ const FILE_TOOLS = [
     name: 'merge_pdfs',
     title: 'Merge PDFs',
     description:
-      'Combines several PDFs into one, in the order given. 2 files on the Dev plan, up to 20 on paid plans. The result is written next to the first file.',
+      'Combines several PDFs into one, in the order given. 2 files during the free trial, up to 20 from the first pack. The result is written next to the first file.',
     api: 'merge-pdf',
     multiple: true,
     suffix: '-merged',
@@ -316,7 +316,7 @@ const GET_QUOTA = {
   name: 'get_quota',
   title: 'Get Quota',
   description:
-    'Returns the plan of the Conv2pdf API key and how many conversions it has used and may still use. Reading the quota is free.',
+    'Returns the balance of the Conv2pdf API key: how many conversions it has used, how many it may still use, and until when they are valid. Reading the quota is free.',
   inputSchema: { type: 'object', additionalProperties: false },
   annotations: { title: 'Get Quota', readOnlyHint: true, openWorldHint: false },
 };

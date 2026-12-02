@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-12-02)
+
+- The Conv2pdf API sells packs, paid once and valid 12 months from the latest pack, instead of monthly plans. A used-up or expired balance gets a message that points to the packs, and the messages, the tool descriptions, the skill and the README give the size and merge limits of the free trial and of the packs.
+- The descriptions of the package and of the plugin, and the instructions given to the assistant, say "hosted in the EU".
+- The plugin has a display name and an icon for the Claude directory, and the README links to the privacy policy and the terms of service.
+
 ## 1.3.0 (2026-11-18)
 
 - `convert_to_pdf` also converts Markdown files (`.md`, `.markdown`) through the new `markdown-to-pdf` tool of the API: laid out as GitHub shows them, tables, task lists, highlighted code and math included. The file must be saved as UTF-8.
