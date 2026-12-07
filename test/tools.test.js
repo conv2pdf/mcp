@@ -56,7 +56,7 @@ test('convert_to_pdf uploads the file, writes the PDF next to it and deletes the
 
 test('convert_to_pdf picks the Conv2pdf tool from the extension, whatever its case', async () => {
   const cases = {
-    'photo.PNG': 'image-to-pdf', 'IMG_1.heic': 'heic-to-pdf', 'book.epub': 'epub-to-pdf', 'notes.pages': 'office-to-pdf',
+    'photo.PNG': 'image-to-pdf', 'IMG_1.heic': 'heic-to-pdf', 'book.epub': 'epub-to-pdf', 'notes.pages': 'office-to-pdf', 'budget.numbers': 'office-to-pdf',
     'sheet.xlsx': 'office-to-pdf', 'drawing.EPS': 'ps-to-pdf', 'print.ps': 'ps-to-pdf', 'page.htm': 'html-to-pdf',
     'order.xps': 'xps-to-pdf', 'scan.OXPS': 'xps-to-pdf', 'README.md': 'markdown-to-pdf', 'notes.MARKDOWN': 'markdown-to-pdf',
   };
@@ -269,6 +269,11 @@ test('a refusal of the API becomes a tool error the model can act on, and leaves
     [422, { error: 'markdown_blank_output' }, 'compress_pdf', /nothing to lay out/],
     [415, { error: 'unsupported_content', detected_type: 'postscript' }, 'compress_pdf', /PostScript document.*\.ps or \.eps/],
     [400, { error: 'password_too_short', min: 6 }, 'protect_pdf', /at least 6 characters/],
+    [422, { error: 'numbers_no_table' }, 'compress_pdf', /Numbers file contains no table.*Export To > PDF/],
+    [422, { error: 'password_protected', detected_type: 'iwork', password_hint: 'dog name' }, 'compress_pdf', /locked with a password.*remove the password in the application.*hint: "dog name"\.$/],
+    [422, { error: 'password_protected', detected_type: 'iwork' }, 'compress_pdf', /then convert it again\.$/],
+    [422, { error: 'password_protected' }, 'compress_pdf', /remove it first with unlock_pdf/],
+    [415, { error: 'unsupported_content', detected_type: 'iwork' }, 'compress_pdf', /\.pages or \.numbers extension/],
     [422, { error: 'some_new_code' }, 'compress_pdf', /refused the request \(some_new_code\)/],
     [500, { error: 'conversion_failed' }, 'compress_pdf', /could not process this file.*is not counted against the quota/],
     [504, { error: 'conversion_timeout' }, 'compress_pdf', /took too long.*is not counted against the quota/],

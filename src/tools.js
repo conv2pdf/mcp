@@ -24,7 +24,7 @@ export const INSTRUCTIONS =
 export const TO_PDF_TOOLS = {
   'office-to-pdf': [
     '.doc', '.docx', '.docm', '.odt', '.rtf', '.txt', '.xls', '.xlsx', '.xlsm', '.ods', '.csv', '.ppt', '.pptx',
-    '.pptm', '.odp', '.odg', '.sxw', '.sxc', '.sxi', '.sxd', '.pages', '.fodt', '.fods', '.fodp', '.fodg',
+    '.pptm', '.odp', '.odg', '.sxw', '.sxc', '.sxi', '.sxd', '.pages', '.numbers', '.fodt', '.fods', '.fodp', '.fodg',
   ],
   'image-to-pdf': ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.tiff', '.tif'],
   'heic-to-pdf': ['.heic', '.heif'],
@@ -80,7 +80,7 @@ const FILE_TOOLS = [
     name: 'convert_to_pdf',
     title: 'Convert to PDF',
     description:
-      'Converts a document, an image, an e-book or a web page saved as a file to PDF: Word, Excel, PowerPoint, OpenDocument, Apple Pages, RTF, TXT, CSV, PNG, JPG, WebP, GIF, TIFF, HEIC, EPUB, PostScript (PS, EPS), XPS (XPS, OXPS), Markdown (MD) and HTML. The converter is chosen from the extension of the file. An HTML file is printed as a browser would print it; a Markdown file is laid out as GitHub shows it, tables, code and math included, and must be saved as UTF-8.',
+      'Converts a document, an image, an e-book or a web page saved as a file to PDF: Word, Excel, PowerPoint, OpenDocument, Apple Pages and Numbers, RTF, TXT, CSV, PNG, JPG, WebP, GIF, TIFF, HEIC, EPUB, PostScript (PS, EPS), XPS (XPS, OXPS), Markdown (MD) and HTML. The converter is chosen from the extension of the file. An HTML file is printed as a browser would print it; a Markdown file is laid out as GitHub shows it, tables, code and math included, and must be saved as UTF-8. A Numbers file comes out as its tables only, without its charts, images or text boxes.',
     api: toPdfTool,
     extension: '.pdf',
   },

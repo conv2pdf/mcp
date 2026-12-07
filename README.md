@@ -1,6 +1,6 @@
 # conv2pdf-mcp
 
-Official [Model Context Protocol](https://modelcontextprotocol.io) server of the [Conv2pdf API](https://conv2pdf.com/en/api/). Your AI assistant converts Word, Excel, PowerPoint, Pages, images, e-books, PostScript, XPS, Markdown and HTML files to PDF, as well as web pages from their address, converts PDFs to Word or to images, and merges, splits, compresses, protects, rotates or numbers the PDFs that are on your computer. Processing runs on OVHcloud servers in France: no transfer outside the EU, no US service in the chain.
+Official [Model Context Protocol](https://modelcontextprotocol.io) server of the [Conv2pdf API](https://conv2pdf.com/en/api/). Your AI assistant converts Word, Excel, PowerPoint, Pages, Numbers, images, e-books, PostScript, XPS, Markdown and HTML files to PDF, as well as web pages from their address, converts PDFs to Word or to images, and merges, splits, compresses, protects, rotates or numbers the PDFs that are on your computer. Processing runs on OVHcloud servers in France: no transfer outside the EU, no US service in the chain.
 
 [Installation](#installation) · [Tools](#tools) · [How it behaves](#how-it-behaves) · [Development](#development)
 
@@ -49,7 +49,7 @@ Then ask for what you need: "convert report.docx to PDF", "merge these three PDF
 
 | Tool | What it does |
 |---|---|
-| `convert_to_pdf` | Word, Excel, PowerPoint, OpenDocument, Apple Pages, RTF, TXT, CSV, PNG, JPG, WebP, GIF, TIFF, HEIC, EPUB, PostScript (PS, EPS), XPS (XPS, OXPS), Markdown (MD) or HTML file to PDF, chosen from the extension |
+| `convert_to_pdf` | Word, Excel, PowerPoint, OpenDocument, Apple Pages and Numbers, RTF, TXT, CSV, PNG, JPG, WebP, GIF, TIFF, HEIC, EPUB, PostScript (PS, EPS), XPS (XPS, OXPS), Markdown (MD) or HTML file to PDF, chosen from the extension |
 | `convert_url_to_pdf` | Public web page to PDF, from its address, printed as a browser would |
 | `convert_heic_to_jpg` | iPhone HEIC or HEIF photo to JPG |
 | `convert_pdf_to_word` | PDF with real text to an editable DOCX document |
@@ -73,7 +73,7 @@ Then ask for what you need: "convert report.docx to PDF", "merge these three PDF
 - **Quota.** Each conversion counts as one against the balance of your API key, including one that Conv2pdf refuses after reading the file, such as an unreadable or scanned PDF, or one with too many pages. A file refused on arrival (wrong type, too large, password missing), a refused setting (a page range that does not exist, a password that is too short) and a failure on the side of Conv2pdf count for nothing, and `get_quota` is free. Files can weigh up to 10 MB during the free trial and 200 MB from the first pack.
 - **Rate limit.** The API accepts 20 conversions per minute per API key. When it asks to slow down, or when its queue is full, the server waits for the delay the API gives and tries again, twice at most and only for delays of 30 seconds or less; otherwise the assistant gets the delay to wait.
 - **Protected PDFs.** The tools that read a PDF, except `merge_pdfs`, open one that asks for a password when the assistant passes it as `password`. The result has no password. For a merge, unlock the protected PDFs first.
-- **Pages and Numbers.** A Pages document keeps its `.pages` extension: only the name tells it from a Numbers spreadsheet, which Conv2pdf does not convert, like Keynote presentations.
+- **Pages and Numbers.** A Pages document keeps its `.pages` extension and a Numbers spreadsheet its `.numbers` extension: only the name tells them apart. A Numbers spreadsheet comes out as its tables only, without its charts, images or text boxes. Keynote presentations are not converted.
 - **Errors.** A refusal comes back to the assistant as a sentence it can act on: the wrong password, the page range that does not exist, the limit of the free trial, the key to set. A cancelled call stops the transfer and leaves no file behind.
 - **Without a key.** The server starts and lists its tools; a call explains how to set `CONV2PDF_API_KEY`.
 

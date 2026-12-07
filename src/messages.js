@@ -71,11 +71,9 @@ const CONTENT_HINTS = {
   image_corrupt: 'This image is damaged or incomplete.',
   zip_corrupt: 'This file is damaged or incomplete.',
   msg: 'This file is an Outlook message (.msg), not a document.',
-  iwork_numbers:
-    'This file is a Numbers spreadsheet, which Conv2pdf does not convert. In Numbers, choose File > Export To > PDF.',
   iwork_keynote:
     'This file is a Keynote presentation, which Conv2pdf does not convert. In Keynote, choose File > Export To > PDF.',
-  iwork: 'Conv2pdf converts Apple Pages documents only, named with their .pages extension.',
+  iwork: 'Conv2pdf converts Apple Pages documents and Numbers spreadsheets, named with their .pages or .numbers extension.',
 };
 
 // One entry per code of the `error` field, as text or built from the response body.
@@ -104,7 +102,10 @@ const MESSAGES = {
   invalid_rotation: 'The rotation must be 90, 180 or 270 degrees.',
   invalid_format: 'This format is not accepted by the tool.',
   invalid_quality: 'The quality must be low, medium or high.',
-  password_protected: 'The file is protected with a password. For a PDF, remove it first with unlock_pdf. A DRM-protected e-book or a locked iWork document cannot be converted.',
+  password_protected: (body) =>
+    body.detected_type === 'iwork'
+      ? `This Pages or Numbers document is locked with a password, which Conv2pdf cannot open: remove the password in the application, then convert it again.${typeof body.password_hint === 'string' && body.password_hint.trim() ? ` Its author left this password hint: "${body.password_hint.trim().slice(0, 200)}".` : ''}`
+      : 'The file is protected with a password. For a PDF, remove it first with unlock_pdf. A DRM-protected e-book or a locked iWork document cannot be converted.',
   needs_password: 'The PDF asks for a password to open: pass it as "password".',
   wrong_password: 'The password does not open this PDF.',
   password_too_short: (body) => `The password must have at least ${Number.isInteger(body.min) ? body.min : 6} characters.`,
@@ -121,6 +122,8 @@ const MESSAGES = {
   epub_blank_output:
     'This e-book cannot be converted: its pages are full-screen images (comics, picture books, manga), and their layout does not survive the conversion to PDF.',
   epub_too_long: 'The e-book is longer than the 1,500 pages Conv2pdf converts at once.',
+  numbers_no_table:
+    'This Numbers file contains no table, and Conv2pdf converts only the tables of a Numbers file. For its charts, images and text boxes, ask the user to export it from Numbers with File > Export To > PDF.',
   pdf_single_page: 'This PDF has a single page: there is nothing to split.',
   ps_blank_output:
     'This PostScript file draws no page: a file that only holds a font or a library of procedures, or whose program fails, produces none.',

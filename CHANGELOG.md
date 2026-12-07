@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-07)
+
+- `convert_to_pdf` also converts Apple Numbers spreadsheets (`.numbers`), which the `office-to-pdf` tool of the API accepts since December 6: their tables come out in the PDF, without their charts, images or text boxes. A Numbers file with no table gets a message that says so.
+- A locked Pages or Numbers document gets a message that says to remove its password in the application, with the password hint its author left, when there is one.
+
 ## 1.3.1 (2026-12-02)
 
 - The Conv2pdf API sells packs, paid once and valid 12 months from the latest pack, instead of monthly plans. A used-up or expired balance gets a message that points to the packs, and the messages, the tool descriptions, the skill and the README give the size and merge limits of the free trial and of the packs.
