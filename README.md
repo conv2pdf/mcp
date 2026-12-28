@@ -1,5 +1,7 @@
 # conv2pdf-mcp
 
+[![conv2pdf/mcp MCP server](https://glama.ai/mcp/servers/conv2pdf/mcp/badges/score.svg)](https://glama.ai/mcp/servers/conv2pdf/mcp)
+
 Official [Model Context Protocol](https://modelcontextprotocol.io) server of the [Conv2pdf API](https://conv2pdf.com/en/api/). Your AI assistant converts Word, Excel, PowerPoint, Pages, Numbers, images, e-books, PostScript, XPS, Markdown and HTML files to PDF, as well as web pages from their address, converts PDFs to Word or to images, and merges, splits, compresses, protects, rotates or numbers the PDFs that are on your computer. Processing runs on OVHcloud servers in France: no transfer outside the EU, no US service in the chain.
 
 [Installation](#installation) · [Tools](#tools) · [How it behaves](#how-it-behaves) · [Development](#development)
