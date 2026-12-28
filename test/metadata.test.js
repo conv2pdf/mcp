@@ -52,9 +52,10 @@ test('the plugin is at the version of the package, and the marketplace of this r
 
 test('the plugin starts this package, with the API key of its option', () => {
   const server = pluginServers.mcpServers.conv2pdf;
-  // The command of the README: Claude Code then keeps one server when the user added it by hand too.
-  assert.deepEqual([server.command, ...server.args], ['npx', '-y', pkg.name]);
-  assert.deepEqual(server.env, { CONV2PDF_API_KEY: '${user_config.api_key}' });
+  // The Claude directory refuses a package without an exact version: each release changes it here too.
+  assert.deepEqual([server.command, ...server.args], ['npx', '-y', `${pkg.name}@${pkg.version}`]);
+  // The only variable name the directory accepts for the api_key option.
+  assert.deepEqual(server.env, { CLAUDE_PLUGIN_OPTION_API_KEY: '${user_config.api_key}' });
   // Sensitive: the key goes to the credential store of the system, not to a settings file.
   assert.equal(plugin.userConfig.api_key.sensitive, true);
 });
@@ -76,6 +77,20 @@ test('the skill has the front matter the Agent Skills format asks for', async ()
   assert.equal(field('name'), 'conv2pdf');
   assert.ok(field('description').length <= 1024, `description is ${field('description').length} characters long`);
   assert.ok(field('compatibility').length <= 500);
+});
+
+// The Claude directory shows this README on the listing, and refuses a plugin whose text adds a server
+// the plugin does not declare: the installation by hand stays in the README of the repository.
+test('the plugin has a README of its own, and its texts install nothing', async () => {
+  const read = (name) => fs.readFile(new URL(`../plugin/${name}`, import.meta.url), 'utf8');
+  const readme = await read('README.md');
+  for (const text of [readme, await read('skills/conv2pdf/SKILL.md')]) {
+    assert.doesNotMatch(text, /mcp add|npx -y|npm install|marketplace add|mcpServers|#installation|CONV2PDF_API_KEY/);
+  }
+  // The links of the listing are read from it.
+  for (const link of ['legal/privacy/', 'legal/terms/', 'api/docs/']) {
+    assert.ok(readme.includes(`https://conv2pdf.com/en/${link}`), `the README does not link to ${link}`);
+  }
 });
 
 function npm(server) {

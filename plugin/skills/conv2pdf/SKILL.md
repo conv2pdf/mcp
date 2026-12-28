@@ -2,7 +2,7 @@
 name: conv2pdf
 description: Convert and edit the files of the user's computer with the Conv2pdf tools. Use when the user asks to turn a Word, Excel, PowerPoint, OpenDocument, Pages, Numbers, image, HEIC, EPUB, PostScript, XPS, Markdown or HTML file, or a web page at an address, into a PDF, to turn a PDF into a Word document or into images, or to merge, split, extract pages from, rotate, number, watermark, compress, password-protect or unlock PDFs, for one file or for a whole folder.
 license: MIT
-compatibility: Needs the Conv2pdf MCP server (npm package conv2pdf-mcp, Node.js 22 or later) and a Conv2pdf API key.
+compatibility: Needs the Conv2pdf MCP server, Node.js 22 or later to run it, and a Conv2pdf API key.
 ---
 
 # Conv2pdf
@@ -14,7 +14,7 @@ The Conv2pdf tools convert and edit files that are on the user's computer. A too
 - **The files leave the computer.** A file given to a tool is uploaded to Conv2pdf, on OVHcloud servers in France, and deleted there once the result is on disk. Say so once, before the first file, when the user said the document is confidential or when it is of a kind that usually is: a contract, a payslip, a medical or an identity document. Otherwise do not ask for each file.
 - **Each call counts.** A conversion uses one unit of the balance of the API key. The free trial gives 100 units, valid for 12 months; packs bought by the user add more, valid 12 months from the latest pack. `get_quota` is free, and every result carries the quota as it stands after the call.
 - **Give absolute paths.** A relative path is read from the working directory of the server, which may not be the folder the user is in. `~` is the home folder.
-- **No Conv2pdf tool in the list** means the MCP server is not installed: point the user to https://github.com/conv2pdf/mcp#installation.
+- **No Conv2pdf tool in the list** means the Conv2pdf MCP server is not running: in Claude Code, the Conv2pdf plugin starts it once enabled in `/plugin`, and Node.js 22 or later must be installed.
 
 ## Which tool
 
@@ -68,7 +68,7 @@ A refusal comes back as a sentence that says what to change. Read it before call
 - **A refusal that follows the reading of the file is counted.** A scanned PDF given to `convert_pdf_to_word`, an unreadable file, a document with too many pages: calling again with the same file uses another unit for the same answer. Report it instead.
 - **A failure on the side of Conv2pdf is not counted.** Try once more, then report it.
 - **A password that is missing or wrong.** Ask the user for it. Never guess one.
-- **No API key.** In Claude Code with the Conv2pdf plugin, the key is the "Conv2pdf API key" option of the plugin: `/plugin configure conv2pdf@conv2pdf`, or `/plugin`, Installed tab, conv2pdf, Configure options. Elsewhere it is the `CONV2PDF_API_KEY` variable in the configuration of the MCP server. The user sets it there: never ask for the key in the conversation.
+- **No API key.** In Claude Code with the Conv2pdf plugin, the key is the "Conv2pdf API key" option of the plugin: `/plugin`, Installed tab, conv2pdf, Configure options. The user sets it there: never ask for the key in the conversation.
 
 ## Passwords
 

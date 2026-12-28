@@ -77,7 +77,7 @@ export async function fakeApi(respond = () => undefined) {
  * assertion never leaves the runner waiting for it.
  */
 export function startServer(t, env = {}) {
-  const child = spawn(process.execPath, [BIN], { env: { ...process.env, CONV2PDF_API_KEY: '', ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [BIN], { env: { ...process.env, CLAUDE_PLUGIN_OPTION_API_KEY: '', CONV2PDF_API_KEY: '', ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
   t.after(() => { child.kill(); });
   const lines = [];
   const waiting = [];

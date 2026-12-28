@@ -75,15 +75,33 @@ test('without an API key, or with a blank one, a call says how to set the key an
   const api = await fakeApi();
   t.after(() => api.close());
   for (const key of ['', '   ']) {
-    const server = startServer(t, { CONV2PDF_API_KEY: key, CONV2PDF_API_URL: api.url });
+    const server = startServer(t, { CLAUDE_PLUGIN_OPTION_API_KEY: key, CONV2PDF_API_KEY: key, CONV2PDF_API_URL: api.url });
     server.send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_quota', arguments: {} } });
     const { result } = JSON.parse(await server.line());
     assert.equal(result.isError, true);
-    assert.match(result.content[0].text, /^No Conv2pdf API key\. Set the CONV2PDF_API_KEY environment variable/);
+    assert.match(result.content[0].text, /^No Conv2pdf API key\. Set the "Conv2pdf API key" option .* or the CONV2PDF_API_KEY environment variable/);
     assert.match(result.content[0].text, /dashboard\/#developer/);
     assert.equal(await server.stop(), 0);
   }
   assert.equal(api.calls.length, 0);
+});
+
+test('the key of the plugin option is used, before CONV2PDF_API_KEY, unless it is blank', { timeout: 20_000 }, async (t) => {
+  const api = await fakeApi();
+  t.after(() => api.close());
+  const cases = [
+    [{ CLAUDE_PLUGIN_OPTION_API_KEY: ' cpdf_live_option ' }, 'cpdf_live_option'],
+    [{ CLAUDE_PLUGIN_OPTION_API_KEY: 'cpdf_live_option', CONV2PDF_API_KEY: 'cpdf_live_variable' }, 'cpdf_live_option'],
+    [{ CLAUDE_PLUGIN_OPTION_API_KEY: '  ', CONV2PDF_API_KEY: 'cpdf_live_variable' }, 'cpdf_live_variable'],
+  ];
+  for (const [env, key] of cases) {
+    const server = startServer(t, { ...env, CONV2PDF_API_URL: api.url });
+    server.send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_quota', arguments: {} } });
+    assert.equal(JSON.parse(await server.line()).result.isError, undefined);
+    assert.equal(api.calls.at(-1).headers.authorization, `Bearer ${key}`);
+    assert.equal(await server.stop(), 0);
+  }
+  assert.equal(api.calls.length, cases.length);
 });
 
 test('closing the input while a conversion runs stops the server', { timeout: 20_000 }, async (t) => {

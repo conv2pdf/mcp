@@ -4,8 +4,13 @@
 const PRICING_URL = 'https://conv2pdf.com/en/api/pricing/';
 export const KEYS_URL = 'https://conv2pdf.com/en/dashboard/#developer';
 
+// Where the user sets the key: the option of the Claude Code plugin, or the variable of the server.
+const KEY_SETTING =
+  'the "Conv2pdf API key" option of the Conv2pdf plugin in Claude Code (/plugin, Installed tab, conv2pdf, Configure options), ' +
+  'or the CONV2PDF_API_KEY environment variable in the configuration of this MCP server';
+
 export const NO_KEY =
-  'No Conv2pdf API key. Set the CONV2PDF_API_KEY environment variable in the configuration of this MCP server. ' +
+  `No Conv2pdf API key. Set ${KEY_SETTING}. ` +
   `Keys are created in the Developer tab of the Conv2pdf dashboard: ${KEYS_URL}`;
 
 // A table entry for a value from the API, never a property every object inherits.
@@ -78,7 +83,7 @@ const CONTENT_HINTS = {
 
 // One entry per code of the `error` field, as text or built from the response body.
 const MESSAGES = {
-  invalid_api_key: `Conv2pdf did not accept the API key. Check CONV2PDF_API_KEY in the configuration of this MCP server. Keys are created in the Developer tab of the Conv2pdf dashboard: ${KEYS_URL}`,
+  invalid_api_key: `Conv2pdf did not accept the API key. Check ${KEY_SETTING}. Keys are created in the Developer tab of the Conv2pdf dashboard: ${KEYS_URL}`,
   account_not_provisioned: `This API key has no Conv2pdf API account. Open the Developer tab of the Conv2pdf dashboard: ${KEYS_URL}`,
   quota_exceeded: `The Conv2pdf balance of this API key is used up. Buy a pack to keep converting: ${PRICING_URL}`,
   credits_expired: `The Conv2pdf balance of this API key has expired. Buy a pack to keep converting: ${PRICING_URL}`,

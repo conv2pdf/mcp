@@ -9,10 +9,11 @@ export const { version } = createRequire(import.meta.url)('../package.json');
 /**
  * Runs the MCP server on the standard streams until the client closes the input.
  *   CONV2PDF_API_KEY: the API key, required to call a tool
+ *   CLAUDE_PLUGIN_OPTION_API_KEY: the same key, under the name the Claude directory wants a plugin to use
  *   CONV2PDF_API_URL: another root for the API, for the tests
  */
 export function main({ env = process.env, input = process.stdin, output = process.stdout } = {}) {
-  const apiKey = (env.CONV2PDF_API_KEY ?? '').trim();
+  const apiKey = env.CLAUDE_PLUGIN_OPTION_API_KEY?.trim() || env.CONV2PDF_API_KEY?.trim() || '';
   const api = createClient({
     apiKey,
     baseUrl: env.CONV2PDF_API_URL || DEFAULT_BASE_URL,

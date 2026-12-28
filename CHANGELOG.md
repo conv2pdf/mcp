@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 (2026-12-28)
+
+- The plugin starts the exact version of the server it was released with, `conv2pdf-mcp@1.4.1`, instead of the latest one on npm. If you had also added the server by hand, remove it with `claude mcp remove conv2pdf`: Claude Code would run both.
+- The server also reads the API key from `CLAUDE_PLUGIN_OPTION_API_KEY`, the name the plugin now passes it under. `CONV2PDF_API_KEY` works as before in the other clients.
+- Without a key, or with a key that is refused, the message also names the option of the plugin.
+- The plugin has a README of its own, which says what it runs and what it sends.
+
 ## 1.4.0 (2026-12-07)
 
 - `convert_to_pdf` also converts Apple Numbers spreadsheets (`.numbers`), which the `office-to-pdf` tool of the API accepts since December 6: their tables come out in the PDF, without their charts, images or text boxes. A Numbers file with no table gets a message that says so.
