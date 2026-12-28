@@ -12,6 +12,8 @@ const entry = require('../server.json');
 const plugin = require('../plugin/.claude-plugin/plugin.json');
 const marketplace = require('../.claude-plugin/marketplace.json');
 const pluginServers = require('../plugin/.mcp.json');
+const pluginPackage = require('../plugin/package.json');
+const pluginLock = require('../plugin/package-lock.json');
 
 test('the registry entry describes this package, at this version', () => {
   const [npm] = entry.packages;
@@ -60,6 +62,20 @@ test('the plugin starts this package, with the API key of its option', () => {
   assert.equal(plugin.userConfig.api_key.sensitive, true);
 });
 
+// scripts/plugin-lock.js writes both files. The Publish workflow checks the hash itself, against the
+// package it is about to publish.
+test('the lockfile of the plugin locks this package alone, from the npm registry', () => {
+  const dependencies = { [pkg.name]: pkg.version };
+  assert.deepEqual(pluginPackage, { dependencies });
+  assert.equal(pluginLock.lockfileVersion, 3);
+  const { '': root, [`node_modules/${pkg.name}`]: locked, ...others } = pluginLock.packages;
+  assert.deepEqual(root, { dependencies });
+  assert.deepEqual(others, {});
+  assert.equal(locked.version, pkg.version);
+  assert.equal(locked.resolved, `https://registry.npmjs.org/${pkg.name}/-/${pkg.name}-${pkg.version}.tgz`);
+  assert.match(locked.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
+});
+
 test('the skill names every tool of the server, and no tool it does not have', async () => {
   const skill = await fs.readFile(new URL('../plugin/skills/conv2pdf/SKILL.md', import.meta.url), 'utf8');
   const tools = createTools({ api: {}, hasKey: false }).tools.map((tool) => tool.name);
@@ -77,6 +93,8 @@ test('the skill has the front matter the Agent Skills format asks for', async ()
   assert.equal(field('name'), 'conv2pdf');
   assert.ok(field('description').length <= 1024, `description is ${field('description').length} characters long`);
   assert.ok(field('compatibility').length <= 500);
+  // Next to a lockfile, the Claude directory refuses a skill that pre-approves the tools of the server.
+  assert.equal(field('allowed-tools'), undefined);
 });
 
 // The Claude directory shows this README on the listing, and refuses a plugin whose text adds a server

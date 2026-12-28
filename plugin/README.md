@@ -4,7 +4,7 @@ Convert and edit the files of your computer from Claude Code: Office documents, 
 
 ## What it contains
 
-- **The Conv2pdf MCP server**, which Claude Code starts on your computer. It is the npm package [`conv2pdf-mcp`](https://www.npmjs.com/package/conv2pdf-mcp), started with `npx` at the exact version written in the plugin. It is plain JavaScript without any dependency, and its source is in [this repository](https://github.com/conv2pdf/mcp). It reads the file a tool is given, sends it to the Conv2pdf API and writes the result next to it, without ever overwriting a file. Its tools:
+- **The Conv2pdf MCP server**, which Claude Code starts on your computer. It is the npm package [`conv2pdf-mcp`](https://www.npmjs.com/package/conv2pdf-mcp), started with `npx` at the exact version written in the plugin. Claude Code also installs that version with the plugin, from a lockfile that holds its hash. It is plain JavaScript without any dependency, and its source is in [this repository](https://github.com/conv2pdf/mcp). It reads the file a tool is given, sends it to the Conv2pdf API and writes the result next to it, without ever overwriting a file. Its tools:
   - to PDF: `convert_to_pdf` (Word, Excel, PowerPoint, OpenDocument, Pages, Numbers, images, HEIC, EPUB, PostScript, XPS, Markdown and HTML files) and `convert_url_to_pdf` (a public web page);
   - from PDF: `convert_pdf_to_word` and `convert_pdf_to_images`;
   - on PDFs: `merge_pdfs`, `extract_pdf_pages`, `split_pdf`, `rotate_pdf`, `add_page_numbers`, `add_watermark`, `compress_pdf`, `protect_pdf` and `unlock_pdf`;

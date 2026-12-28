@@ -95,9 +95,9 @@ The tools of the server and the extensions `convert_to_pdf` routes on follow wha
 
 ### Plugin
 
-`plugin/` holds the Claude Code plugin: its manifest, the `.mcp.json` that starts the published package with `npx`, the skill, `plugin/skills/conv2pdf/SKILL.md`, and `plugin/README.md`, the text of the listing in the Claude directory. `.claude-plugin/marketplace.json` is the catalog that lets Claude Code install the plugin from this repository. Neither is part of the npm package. `npm test` checks that the plugin is at the version of the package and starts that version, that the skill names the tools the server has, and that the texts of the plugin install nothing.
+`plugin/` holds the Claude Code plugin: its manifest, the `.mcp.json` that starts the published package with `npx`, a `package.json` and a `package-lock.json` that lock this package, the skill, `plugin/skills/conv2pdf/SKILL.md`, and `plugin/README.md`, the text of the listing in the Claude directory. `.claude-plugin/marketplace.json` is the catalog that lets Claude Code install the plugin from this repository. Neither is part of the npm package. `npm test` checks that the plugin is at the version of the package, starts that version and locks it, that the skill names the tools the server has, and that the texts of the plugin install nothing.
 
-The Claude directory sets three rules for `plugin/`. `.mcp.json` names an exact version of the package. The API key goes to the server as `CLAUDE_PLUGIN_OPTION_API_KEY`, which the server reads before `CONV2PDF_API_KEY`. The README and the skill name no server that the plugin does not declare, so the installation by hand is described only in this file.
+The Claude directory sets three rules for `plugin/`. `.mcp.json` names an exact version of the package. The API key goes to the server as `CLAUDE_PLUGIN_OPTION_API_KEY`, which the server reads before `CONV2PDF_API_KEY`. The README and the skill name no server that the plugin does not declare, so the installation by hand is described only in this file. The directory also recommends the lockfile, and asks for one before it gives its Verified badge: Claude Code installs the locked package with the plugin, and `npx` starts the same version. Next to a lockfile, a skill may not pre-approve the tools of the server in `allowed-tools`.
 
 ```bash
 claude plugin validate . --strict
@@ -109,8 +109,8 @@ check the manifests, then start a session with the plugin loaded from the folder
 ### Releasing
 
 1. Set the version in `package.json`, `server.json`, `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` (`conv2pdf-mcp@<version>`), and date its section in `CHANGELOG.md`.
-2. Run `npm test`.
-3. Commit, then push `main` and a tag named after the version together, since the plugin on `main` starts a version that npm must have: the **Publish** workflow publishes the package to npm through Trusted Publishing, with a provenance statement.
+2. Run `node scripts/plugin-lock.js`, then `npm test`. The script writes the lockfile of the plugin, with the hash of the package about to be published: run it again after any change to a file of the package, this one included.
+3. Commit, then push a tag named after the version, without `main`: the **Publish** workflow checks the hash and publishes the package to npm through Trusted Publishing, with a provenance statement. Push `main` a few minutes later, once npm serves the version, since the plugin on `main` installs and starts it.
 4. Publish the entry of the [MCP Registry](https://registry.modelcontextprotocol.io): `mcp-publisher login http --domain conv2pdf.com`, then `mcp-publisher publish`. The name `com.conv2pdf/conv2pdf` is proved by the public key served at `https://conv2pdf.com/.well-known/mcp-registry-auth`.
 5. When the skill changed, upload it again to its [Agensi listing](https://www.agensi.io/skills/conv2pdf-convert-and-edit-pdfs-from-your-agent), as a new version: a ZIP of a `conv2pdf/` folder that holds the `SKILL.md`. Nothing updates the listing from this repository.
 6. The [Claude directory](https://claude.ai/directory/manage) finds the new commit of `main` by itself, within about 6 hours, and checks it: look at the result on the page of the plugin.

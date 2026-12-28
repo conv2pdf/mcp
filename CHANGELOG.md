@@ -3,6 +3,7 @@
 ## 1.5.0 (2026-12-28)
 
 - The 15 tools declare the format of their answers (`outputSchema`): a client that writes code, or checks what it receives, knows the fields before the first call. The answers themselves do not change.
+- The plugin has a lockfile with the hash of the package it starts, as the Claude directory recommends. Claude Code installs that package with the plugin.
 
 ## 1.4.1 (2026-12-28)
 
