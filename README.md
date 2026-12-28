@@ -65,6 +65,8 @@ Then ask for what you need: "convert report.docx to PDF", "merge these three PDF
 | `unlock_pdf` | Remove a password you know, or the printing and copying restrictions |
 | `get_quota` | Balance, usage and expiry date of the API key |
 
+Each tool declares the fields of its answer in its `outputSchema`, for a client that writes code or checks what it receives.
+
 ## How it behaves
 
 - **Files stay on your computer, except for the conversion.** A tool takes the path of a file, sends the file to Conv2pdf and writes the result on your disk. Conv2pdf checks the content of the file, not only its name.

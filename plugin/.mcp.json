@@ -2,7 +2,7 @@
   "mcpServers": {
     "conv2pdf": {
       "command": "npx",
-      "args": ["-y", "conv2pdf-mcp@1.4.1"],
+      "args": ["-y", "conv2pdf-mcp@1.5.0"],
       "env": {
         "CLAUDE_PLUGIN_OPTION_API_KEY": "${user_config.api_key}"
       }

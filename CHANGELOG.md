@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 (2026-12-28)
+
+- The 15 tools declare the format of their answers (`outputSchema`): a client that writes code, or checks what it receives, knows the fields before the first call. The answers themselves do not change.
+
 ## 1.4.1 (2026-12-28)
 
 - The plugin starts the exact version of the server it was released with, `conv2pdf-mcp@1.4.1`, instead of the latest one on npm. If you had also added the server by hand, remove it with `claude mcp remove conv2pdf`: Claude Code would run both.

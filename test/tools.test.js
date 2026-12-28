@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { createClient } from '../src/api.js';
 import { resolvePath } from '../src/files.js';
 import { TO_PDF_TOOLS, createTools } from '../src/tools.js';
-import { QUOTA, RESULT, fakeApi, workspace } from './helpers.js';
+import { QUOTA, RESULT, fakeApi, mismatch, workspace } from './helpers.js';
 
 /** The tools wired to a fake API, with waits that do not wait. */
 async function setup({ respond, files = {}, hasKey = true } = {}) {
@@ -22,12 +22,20 @@ async function setup({ respond, files = {}, hasKey = true } = {}) {
     wait: async (ms) => { waits.push(ms); },
   });
   const { tools, callTool } = createTools({ api: client, hasKey });
+  const schema = (name) => tools.find((tool) => tool.name === name).outputSchema;
   return {
     api,
     space,
     waits,
     tools,
-    call: (name, args, signal = new AbortController().signal) => callTool(name, args, { signal }),
+    schema,
+    // Every answer of these tests is checked against the schema of its tool, as the official
+    // client does with the JSON it receives.
+    call: async (name, args, signal = new AbortController().signal) => {
+      const result = await callTool(name, args, { signal });
+      if (!result.isError) assert.equal(mismatch(schema(name), JSON.parse(JSON.stringify(result.structuredContent))), null, name);
+      return result;
+    },
     close: async () => { await api.close(); await space.cleanup(); },
   };
 }
@@ -384,6 +392,47 @@ test('get_quota returns the quota of the key', async () => {
     const result = await t.call('get_quota', {});
     assert.deepEqual(result.structuredContent, QUOTA);
     assert.deepEqual(t.api.calls.map((call) => `${call.method} ${call.path}`), ['GET /v1/quota']);
+  } finally {
+    await t.close();
+  }
+});
+
+// The official client drops an answer that does not match the schema of its tool, once the
+// conversion is counted: what the API returns, today or later, has to go through. `setup`
+// checks every answer of this file; this test gets the ones the others do not.
+test('an answer matches the output schema of its tool, whatever the quota', async () => {
+  const quotas = [
+    { ...QUOTA, plan: 'paid', quota: 1060, used: 1100, soft_cap_limit: 1166, status: 'soft_cap' },
+    { ...QUOTA, plan: 'enterprise', credits_expire_at: null },
+    // Values and a field the API does not have yet: this package stays installed while it moves.
+    { ...QUOTA, plan: 'a_new_plan', status: 'a_new_status', a_new_field: { any: 'value' } },
+  ];
+  let quota;
+  const t = await setup({
+    files: { 'doc.pdf': 'a pdf' },
+    respond: (call) => {
+      if (call.method === 'POST') return { status: 200, body: { job_id: 'job1', quota } };
+      return call.path === '/v1/quota' ? { status: 200, body: quota } : undefined;
+    },
+  });
+  try {
+    const convert = async () => (await t.call('compress_pdf', { input_path: t.space.file('doc.pdf') })).structuredContent;
+    for (quota of quotas) {
+      assert.deepEqual((await convert()).quota, quota);
+      assert.deepEqual((await t.call('get_quota', {})).structuredContent, quota);
+    }
+    // A result that comes without its quota is still a result.
+    quota = undefined;
+    assert.equal((await convert()).quota, undefined);
+
+    // Every field is declared: the same schema, closed, would show one that is not.
+    const closed = (schema) => JSON.parse(JSON.stringify(schema), (_, value) => (value?.properties ? { ...value, additionalProperties: false } : value));
+    assert.equal(mismatch(closed(t.schema('compress_pdf')), { output_path: 'a.pdf', size_bytes: 1, quota: QUOTA }), null);
+    assert.equal(mismatch(closed(t.schema('get_quota')), QUOTA), null);
+    // And these checks do see a difference.
+    assert.equal(mismatch(closed(t.schema('get_quota')), quotas[2]), '$.a_new_field is not expected');
+    assert.equal(mismatch(t.schema('compress_pdf'), { output_path: 'a.pdf', size_bytes: 1, quota: { ...QUOTA, used: '12' } }), '$.quota.used is string, not integer');
+    assert.equal(mismatch(t.schema('get_quota'), {}), '$.quota is missing');
   } finally {
     await t.close();
   }

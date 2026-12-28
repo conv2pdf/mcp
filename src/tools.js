@@ -67,6 +67,34 @@ const PDF_PASSWORD = {
   description: 'Password of the PDF, only if it asks for one to open. The result has no password.',
 };
 
+// What a tool answers, for a client that writes code or checks what it receives. Loose on
+// purpose: the official client drops an answer that does not match, once the conversion is
+// counted, and this package stays as it is on the user's computer while the API moves. So a
+// value that comes from the API has no closed list, an extra field is accepted, and a result
+// does not require the quota that comes with it.
+const QUOTA_FIELDS = {
+  plan: { type: 'string', description: 'dev for the free trial, paid once a pack was bought, enterprise for the custom offer.' },
+  quota: { type: 'integer', description: 'The balance at the latest pack, or the conversions of the free trial.' },
+  used: { type: 'integer', description: 'Conversions used since then: quota minus used are left.' },
+  soft_cap_limit: { type: 'integer', description: 'Conversions are refused once used reaches it: quota and a 10% margin, deducted from the next pack.' },
+  status: { type: 'string', description: 'ok, soft_cap within the margin, or hard_cap when conversions are refused.' },
+  credits_expire_at: {
+    type: ['integer', 'null'],
+    description: 'When the balance expires, as a Unix time in milliseconds; null for the custom offer.',
+  },
+  period_end: { type: ['integer', 'null'], description: 'Deprecated: always null.' },
+  quota_period_end: { type: ['integer', 'null'], description: 'Deprecated: always null.' },
+};
+const RESULT_SCHEMA = {
+  type: 'object',
+  properties: {
+    output_path: { type: 'string', description: 'Path of the result on this computer.' },
+    size_bytes: { type: 'integer', description: 'Size of the result, in bytes.' },
+    quota: { type: 'object', properties: QUOTA_FIELDS, description: 'Balance of the API key after this conversion.' },
+  },
+  required: ['output_path', 'size_bytes'],
+};
+
 // One entry per tool that converts files:
 //   api: the Conv2pdf tool, or a function of the input file that names it
 //   properties, required: the arguments besides input_path and output_path
@@ -307,6 +335,7 @@ function definition(spec) {
       required: requiredArguments(spec),
       additionalProperties: false,
     },
+    outputSchema: RESULT_SCHEMA,
     // Each call writes a new file and never replaces one; the input leaves this computer.
     annotations: { title: spec.title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   };
@@ -318,6 +347,7 @@ const GET_QUOTA = {
   description:
     'Returns the balance of the Conv2pdf API key: how many conversions it has used, how many it may still use, and until when they are valid. Reading the quota is free.',
   inputSchema: { type: 'object', additionalProperties: false },
+  outputSchema: { type: 'object', properties: QUOTA_FIELDS, required: ['quota', 'used', 'credits_expire_at'] },
   annotations: { title: 'Get Quota', readOnlyHint: true, openWorldHint: false },
 };
 

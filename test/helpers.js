@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 export const BIN = fileURLToPath(new URL('../bin/conv2pdf-mcp.js', import.meta.url));
 
-export const QUOTA = { plan: 'dev', quota: 100, used: 12, soft_cap_limit: 110, status: 'ok' };
+// The quota as the API returns it, with a conversion or on its own: every field.
+export const QUOTA = {
+  plan: 'dev', quota: 100, used: 12, soft_cap_limit: 110, status: 'ok', period_end: null, quota_period_end: null, credits_expire_at: 1827993600000,
+};
 export const RESULT = Buffer.from('%PDF-1.7 fake result\n');
 
 /** A temporary folder with the given files, removed by `cleanup()`. */
@@ -16,6 +19,30 @@ export async function workspace(files = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'conv2pdf-mcp-'));
   for (const [name, content] of Object.entries(files)) await fs.writeFile(path.join(dir, name), content);
   return { dir, file: (name) => path.join(dir, name), cleanup: () => fs.rm(dir, { recursive: true, force: true }) };
+}
+
+/**
+ * The first difference between a value and a schema, or null: the part of JSON Schema the
+ * tools use (type, enum, properties, required, items).
+ */
+export function mismatch(schema, value, at = '$') {
+  const type = value === null ? 'null' : Array.isArray(value) ? 'array' : Number.isInteger(value) ? 'integer' : typeof value;
+  if (![schema.type].flat().includes(type)) return `${at} is ${type}, not ${schema.type}`;
+  if (schema.enum && !schema.enum.includes(value)) return `${at} is ${JSON.stringify(value)}, not one of ${schema.enum}`;
+  if (type === 'object') {
+    for (const name of schema.required ?? []) if (!(name in value)) return `${at}.${name} is missing`;
+    if (schema.additionalProperties === false) {
+      for (const name of Object.keys(value)) if (!(name in schema.properties)) return `${at}.${name} is not expected`;
+    }
+  }
+  const children = type === 'object'
+    ? Object.entries(schema.properties ?? {}).filter(([name]) => name in value).map(([name, child]) => [child, value[name], `${at}.${name}`])
+    : type === 'array' && schema.items ? value.map((item, n) => [schema.items, item, `${at}[${n}]`]) : [];
+  for (const [child, item, where] of children) {
+    const found = mismatch(child, item, where);
+    if (found) return found;
+  }
+  return null;
 }
 
 /**
